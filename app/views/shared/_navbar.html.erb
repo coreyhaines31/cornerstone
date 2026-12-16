@@ -10,66 +10,6 @@
   end
 end %>
 
-<% account_menu = capture do %>
-  <details class="relative">
-    <summary class="cursor-pointer rounded-md p-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-900">Account</summary>
-    <div class="absolute right-0 mt-1 w-44 rounded-md bg-white p-1 shadow-lg dark:bg-gray-800 lg:static lg:w-full lg:shadow-none">
-      <%= nav_link "Profile", profile_path, icon: user_icon %>
-      <%= button_to destroy_user_session_path, method: :delete, class: "flex w-full gap-x-3 rounded-md p-2 text-sm font-semibold leading-6 text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-900" do %>
-        <%= logout_icon %>
-        Sign Out
-      <% end %>
-    </div>
-  </details>
-<% end %>
-
-<div class="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-72 lg:flex-col">
-  <div class="flex grow flex-col gap-y-5 overflow-y-auto border-r border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-6 pb-4">
-    <div class="flex h-16 shrink-0 items-center">
-      <%= link_to dashboard_path, class: "flex items-center" do %>
-        <span class="text-xl font-bold text-gray-900 dark:text-white"><%= Rails.application.config.application_name %></span>
-      <% end %>
-    </div>
-
-    <% if current_account %>
-      <div class="mb-4">
-        <%= render Accounts::SwitcherComponent.new(user: current_user, current_account: current_account) %>
-      </div>
-    <% end %>
-
-    <nav class="flex flex-1 flex-col">
-      <ul role="list" class="flex flex-1 flex-col gap-y-7">
-        <li>
-          <ul role="list" class="-mx-2 space-y-1">
-            <%= nav_link "Dashboard", dashboard_path, icon: dashboard_icon %>
-            <%= nav_link "Settings", account_settings_path(current_account), icon: settings_icon if current_account %>
-            <%= nav_link "Members", account_members_path(current_account), icon: users_icon if current_account %>
-            <%= nav_link "Activity", audit_events_path, icon: activity_icon %>
-          </ul>
-        </li>
-
-        <li class="mt-auto -mx-2">
-          <%= account_menu %>
-        </li>
-      </ul>
-    </nav>
-  </div>
-</div>
-
-<%# Mobile menu button %>
-<div class="sticky top-0 z-40 flex items-center gap-x-6 bg-white dark:bg-gray-800 px-4 py-4 shadow-sm sm:px-6 lg:hidden">
-  <button type="button" class="-m-2.5 p-2.5 text-gray-700 dark:text-gray-200 lg:hidden" data-action="click->mobile-menu#toggle">
-    <span class="sr-only">Open sidebar</span>
-    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-      <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-    </svg>
-  </button>
-  <div class="flex-1 text-sm font-semibold leading-6 text-gray-900 dark:text-white">
-    <%= content_for(:page_title) || "Dashboard" %>
-  </div>
-  <%= account_menu %>
-</div>
-
 <%# Helper methods would go in ApplicationHelper %>
 <% def dashboard_icon
   content_tag(:svg, class: "h-6 w-6 shrink-0", fill: "none", viewBox: "0 0 24 24", stroke_width: "1.5", stroke: "currentColor") do
@@ -108,3 +48,71 @@ def logout_icon
   end
 end
 %>
+
+<% account_menu = capture do %>
+  <details class="relative min-w-0 max-w-[50vw] lg:max-w-full">
+    <summary title="<%= current_user.email %>" class="cursor-pointer rounded-md p-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-900">
+      <span class="inline-block max-w-[calc(100%-1.25rem)] truncate align-middle"><%= current_user.email %></span>
+    </summary>
+    <div class="absolute right-0 mt-1 w-64 max-w-[90vw] rounded-md bg-white p-1 text-sm text-gray-700 shadow-lg dark:bg-gray-800 dark:text-gray-300 lg:static lg:w-full lg:shadow-none">
+      <div class="border-b border-gray-200 p-2 [overflow-wrap:anywhere] dark:border-gray-700">
+        <% if current_user.name.present? && current_user.name != current_user.email %>
+          <div class="font-semibold"><%= current_user.name %></div>
+        <% end %>
+        <%= current_user.email %>
+      </div>
+      <%= nav_link "Profile settings", edit_user_registration_path, icon: user_icon %>
+      <%= button_to destroy_user_session_path, method: :delete, class: "flex w-full gap-x-3 rounded-md p-2 text-sm font-semibold leading-6 text-gray-700 hover:bg-gray-50 dark:text-gray-300 dark:hover:bg-gray-900" do %>
+        <%= logout_icon %>
+        Sign out
+      <% end %>
+    </div>
+  </details>
+<% end %>
+
+<div class="hidden lg:fixed lg:inset-y-0 lg:z-50 lg:flex lg:w-72 lg:flex-col">
+  <div class="flex grow flex-col gap-y-5 overflow-y-auto border-r border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-6 pb-4">
+    <div class="flex h-16 shrink-0 items-center">
+      <%= link_to dashboard_path, class: "flex items-center" do %>
+        <span class="text-xl font-bold text-gray-900 dark:text-white"><%= Rails.application.config.application_name %></span>
+      <% end %>
+    </div>
+
+    <% if current_account %>
+      <div class="mb-4">
+        <%= render Accounts::SwitcherComponent.new(user: current_user, current_account: current_account) %>
+      </div>
+    <% end %>
+
+    <nav class="flex flex-1 flex-col">
+      <ul role="list" class="flex flex-1 flex-col gap-y-7">
+        <li>
+          <ul role="list" class="-mx-2 space-y-1">
+            <%= nav_link "Dashboard", dashboard_path, icon: dashboard_icon %>
+            <%= nav_link "Settings", settings_account_path(current_account), icon: settings_icon if current_account %>
+            <%= nav_link "Members", account_members_path(current_account), icon: users_icon if current_account %>
+            <%= nav_link "Activity", audit_events_path, icon: activity_icon %>
+          </ul>
+        </li>
+
+        <li class="mt-auto -mx-2">
+          <%= account_menu %>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</div>
+
+<%# Mobile menu button %>
+<div class="sticky top-0 z-40 flex items-center gap-x-6 bg-white dark:bg-gray-800 px-4 py-4 shadow-sm sm:px-6 lg:hidden">
+  <button type="button" class="-m-2.5 p-2.5 text-gray-700 dark:text-gray-200 lg:hidden" data-action="click->mobile-menu#toggle">
+    <span class="sr-only">Open sidebar</span>
+    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+    </svg>
+  </button>
+  <div class="flex-1 truncate text-sm font-semibold leading-6 text-gray-900 dark:text-white">
+    <%= content_for(:page_title) || "Dashboard" %>
+  </div>
+  <%= account_menu %>
+</div>
