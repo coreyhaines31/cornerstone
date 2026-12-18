@@ -4,7 +4,7 @@
     "bg-gray-50 dark:bg-gray-900 text-indigo-600 dark:text-indigo-400 group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold" :
     "text-gray-700 dark:text-gray-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-gray-50 dark:hover:bg-gray-900 group flex gap-x-3 rounded-md p-2 text-sm leading-6 font-semibold"
 
-  link_to path, class: classes do
+  link_to path, class: "sidebar-link #{classes}", aria: { current: active ? "page" : nil } do
     concat icon if icon
     concat content_tag(:span, text)
   end
