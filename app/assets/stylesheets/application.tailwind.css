@@ -2,6 +2,35 @@
 @tailwind components;
 @tailwind utilities;
 
+.sidebar-link:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.sidebar-link:active {
+  background-color: rgb(99 102 241 / 16%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sidebar-link {
+    transition: color 140ms ease-out, background-color 140ms ease-out;
+  }
+  .sidebar-link > svg {
+    transition: scale 160ms ease-out, rotate 160ms ease-out;
+  }
+  @media (hover: hover) {
+    .sidebar-link:hover > svg {
+      scale: 1.12;
+      rotate: -6deg;
+    }
+  }
+  .sidebar-link:active > svg {
+    scale: 0.9;
+    rotate: 6deg;
+    transition-duration: 60ms;
+  }
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;
